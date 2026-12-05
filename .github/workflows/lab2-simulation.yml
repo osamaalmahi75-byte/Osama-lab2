@@ -1,0 +1,38 @@
+name: Lab 2 Linux SSH & HTTP Simulation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  simulate-linux-vm:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Linux VM environment
+        run: |
+          uname -a
+          cat /etc/os-release
+
+      - name: Generate SSH key pair (simulation)
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keygen -t ed25519 -N "" -f ~/.ssh/lab2_key
+          ls -la ~/.ssh
+
+      - name: Install Nginx and test HTTP port 80
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y nginx
+          sudo systemctl start nginx
+          curl -I http://localhost:80
+
+      - name: Cleanup / Stop service before runner terminates
+        run: |
+          sudo systemctl stop nginx
+          echo "Simulation finished. Runner environment will be terminated automatically."
+          
